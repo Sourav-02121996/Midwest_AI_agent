@@ -11,6 +11,7 @@ import { Textarea } from "../components/ui/textarea";
 import { Button } from "../components/ui/button";
 import { Loader2, Sparkles, Wand2, Copy, Check } from "lucide-react";
 import { api, formatApiError } from "../lib/api";
+import { copyToClipboard } from "../lib/clipboard";
 import { toast } from "sonner";
 
 const CONTENT_TYPES = ["Email campaign", "LinkedIn post", "Blog outline", "Product description", "Website copy"];
@@ -63,11 +64,12 @@ export default function MarketingContent() {
         }
     }
 
-    function copyContent() {
-        navigator.clipboard.writeText(out.content);
-        setCopied(true);
-        toast.success("Content copied");
-        setTimeout(() => setCopied(false), 1500);
+    async function copyContent() {
+        const ok = await copyToClipboard(out.content, "Content copied");
+        if (ok) {
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1500);
+        }
     }
 
     return (

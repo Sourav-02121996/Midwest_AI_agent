@@ -3,7 +3,7 @@ import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Copy, Check, Search } from "lucide-react";
 import { api } from "../lib/api";
-import { toast } from "sonner";
+import { copyToClipboard } from "../lib/clipboard";
 
 export default function PromptLibrary() {
     const [prompts, setPrompts] = useState([]);
@@ -26,11 +26,12 @@ export default function PromptLibrary() {
         return matchCat && matchQ;
     });
 
-    function copy(p) {
-        navigator.clipboard.writeText(p.prompt);
-        setCopiedId(p.id);
-        toast.success("Prompt copied");
-        setTimeout(() => setCopiedId(null), 1500);
+    async function copy(p) {
+        const ok = await copyToClipboard(p.prompt, "Prompt copied");
+        if (ok) {
+            setCopiedId(p.id);
+            setTimeout(() => setCopiedId(null), 1500);
+        }
     }
 
     return (

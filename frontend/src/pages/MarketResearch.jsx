@@ -136,8 +136,8 @@ export default function MarketResearch() {
                     )}
                     {out && (
                         <>
-                            <Block title="Market summary" icon={Compass} data-testid="research-summary">
-                                <p className="text-sm text-slate-700 leading-relaxed">
+                            <Block title="Market summary" icon={Compass}>
+                                <p className="text-sm text-slate-700 leading-relaxed" data-testid="research-summary">
                                     {out.summary}
                                 </p>
                             </Block>

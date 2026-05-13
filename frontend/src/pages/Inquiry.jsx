@@ -4,6 +4,7 @@ import { Button } from "../components/ui/button";
 import { Badge } from "../components/ui/badge";
 import { Loader2, Sparkles, Copy, Check } from "lucide-react";
 import { api, formatApiError } from "../lib/api";
+import { copyToClipboard } from "../lib/clipboard";
 import { toast } from "sonner";
 
 const SAMPLE = `Hi, we are a food processing company looking for filtration media that can handle high-volume liquid filtration. Can someone recommend options? We need to make a decision this week.`;
@@ -36,11 +37,12 @@ export default function Inquiry() {
         }
     }
 
-    function copyEmail() {
-        navigator.clipboard.writeText(result.draft_email);
-        setCopied(true);
-        toast.success("Draft email copied to clipboard");
-        setTimeout(() => setCopied(false), 1800);
+    async function copyEmail() {
+        const ok = await copyToClipboard(result.draft_email, "Draft email copied to clipboard");
+        if (ok) {
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1800);
+        }
     }
 
     return (
