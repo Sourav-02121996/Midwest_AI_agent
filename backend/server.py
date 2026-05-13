@@ -643,7 +643,7 @@ async def analyze_inquiry(payload: InquiryIn, user: dict = Depends(get_current_u
         "Pharmaceutical": "Anita Rao — Regulated Markets",
     }
     snippet = re.sub(r"\s+", " ", text)[:120]
-    return {
+    result = {
         "industry": industry,
         "category": category,
         "urgency": urgency,
@@ -670,6 +670,17 @@ async def analyze_inquiry(payload: InquiryIn, user: dict = Depends(get_current_u
         ],
         "owner": owner_map.get(industry, "Sarah Reynolds — Sales"),
     }
+    run = {
+        "id": str(uuid.uuid4()),
+        "user_id": user["id"],
+        "input_text": text,
+        "preview": snippet,
+        "result": result,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.inquiry_runs.insert_one(run)
+    run.pop("_id", None)
+    return {**result, "run_id": run["id"]}
 
 
 class ContentIn(BaseModel):
@@ -747,7 +758,7 @@ async def generate_content(payload: ContentIn, user: dict = Depends(get_current_
     ]
 
     voice_score = 78 if tone in ("technical", "professional") else 71
-    return {
+    result = {
         "content": body,
         "subject_lines": subject_lines,
         "ctas": ctas,
@@ -759,6 +770,15 @@ async def generate_content(payload: ContentIn, user: dict = Depends(get_current_
             f"Tighten to a {tone} register — cut adjectives by 30%",
         ],
     }
+    run = {
+        "id": str(uuid.uuid4()),
+        "user_id": user["id"],
+        "input": payload.model_dump(),
+        "result": result,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.content_runs.insert_one(run)
+    return {**result, "run_id": run["id"]}
 
 
 class ImproveIn(BaseModel):
@@ -843,6 +863,65 @@ class ResearchIn(BaseModel):
     goal: str
 
 
+# ----------------------------- History ----------------------------------
+@api.get("/history/inquiry")
+async def list_inquiry_history(user: dict = Depends(get_current_user)):
+    runs = await db.inquiry_runs.find(
+        {"user_id": user["id"]}, {"_id": 0}
+    ).sort("created_at", -1).limit(25).to_list(25)
+    return [
+        {
+            "id": r["id"],
+            "preview": r["preview"],
+            "industry": r["result"]["industry"],
+            "category": r["result"]["category"],
+            "urgency": r["result"]["urgency"],
+            "lead_score": r["result"]["lead_score"],
+            "created_at": r["created_at"],
+        }
+        for r in runs
+    ]
+
+
+@api.get("/history/inquiry/{run_id}")
+async def get_inquiry_run(run_id: str, user: dict = Depends(get_current_user)):
+    run = await db.inquiry_runs.find_one(
+        {"id": run_id, "user_id": user["id"]}, {"_id": 0}
+    )
+    if not run:
+        raise HTTPException(status_code=404, detail="Run not found")
+    return run
+
+
+@api.get("/history/content")
+async def list_content_history(user: dict = Depends(get_current_user)):
+    runs = await db.content_runs.find(
+        {"user_id": user["id"]}, {"_id": 0}
+    ).sort("created_at", -1).limit(25).to_list(25)
+    return [
+        {
+            "id": r["id"],
+            "content_type": r["input"].get("content_type"),
+            "audience": r["input"].get("audience"),
+            "tone": r["input"].get("tone"),
+            "goal": r["input"].get("goal"),
+            "brand_voice_score": r["result"]["brand_voice_score"],
+            "created_at": r["created_at"],
+        }
+        for r in runs
+    ]
+
+
+@api.get("/history/content/{run_id}")
+async def get_content_run(run_id: str, user: dict = Depends(get_current_user)):
+    run = await db.content_runs.find_one(
+        {"id": run_id, "user_id": user["id"]}, {"_id": 0}
+    )
+    if not run:
+        raise HTTPException(status_code=404, detail="Run not found")
+    return run
+
+
 @api.post("/research/run")
 async def run_research(payload: ResearchIn, user: dict = Depends(get_current_user)):
     return {
@@ -893,6 +972,8 @@ app.add_middleware(
 @app.on_event("startup")
 async def on_startup():
     await db.users.create_index("email", unique=True)
+    await db.inquiry_runs.create_index([("user_id", 1), ("created_at", -1)])
+    await db.content_runs.create_index([("user_id", 1), ("created_at", -1)])
     admin_email = os.environ["ADMIN_EMAIL"].lower().strip()
     admin_password = os.environ["ADMIN_PASSWORD"]
     admin_name = os.environ.get("ADMIN_NAME", "Demo User")

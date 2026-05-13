@@ -6,6 +6,7 @@ import { Loader2, Sparkles, Copy, Check } from "lucide-react";
 import { api, formatApiError } from "../lib/api";
 import { copyToClipboard } from "../lib/clipboard";
 import { toast } from "sonner";
+import HistorySheet from "../components/HistorySheet";
 
 const SAMPLE = `Hi, we are a food processing company looking for filtration media that can handle high-volume liquid filtration. Can someone recommend options? We need to make a decision this week.`;
 
@@ -21,6 +22,7 @@ export default function Inquiry() {
     const [loading, setLoading] = useState(false);
     const [result, setResult] = useState(null);
     const [copied, setCopied] = useState(false);
+    const [historyKey, setHistoryKey] = useState(0);
 
     async function analyze() {
         if (!text.trim()) return;
@@ -30,11 +32,18 @@ export default function Inquiry() {
             await new Promise((r) => setTimeout(r, 700));
             const res = await api.post("/inquiry/analyze", { text });
             setResult(res.data);
+            setHistoryKey((k) => k + 1);
         } catch (e) {
             toast.error(formatApiError(e));
         } finally {
             setLoading(false);
         }
+    }
+
+    function loadFromHistory(run) {
+        setText(run.input_text);
+        setResult(run.result);
+        toast.success("Loaded saved run");
     }
 
     async function copyEmail() {
@@ -47,18 +56,21 @@ export default function Inquiry() {
 
     return (
         <div className="space-y-6 animate-fade-in-up" data-testid="inquiry-page">
-            <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-                    Customer Engagement
-                </p>
-                <h2 className="font-heading text-3xl font-semibold tracking-tight text-slate-900 mt-1">
-                    AI Customer Inquiry Assistant
-                </h2>
-                <p className="text-slate-500 text-sm mt-1 max-w-2xl">
-                    Paste an inbound inquiry. The assistant classifies it, scores
-                    the lead, drafts a tailored reply, and recommends the right
-                    internal owner — in seconds.
-                </p>
+            <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+                        Customer Engagement
+                    </p>
+                    <h2 className="font-heading text-3xl font-semibold tracking-tight text-slate-900 mt-1">
+                        AI Customer Inquiry Assistant
+                    </h2>
+                    <p className="text-slate-500 text-sm mt-1 max-w-2xl">
+                        Paste an inbound inquiry. The assistant classifies it, scores
+                        the lead, drafts a tailored reply, and recommends the right
+                        internal owner — in seconds.
+                    </p>
+                </div>
+                <HistorySheet kind="inquiry" onSelect={loadFromHistory} refreshKey={historyKey} />
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">

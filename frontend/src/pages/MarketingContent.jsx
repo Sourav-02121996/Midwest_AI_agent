@@ -13,6 +13,7 @@ import { Loader2, Sparkles, Wand2, Copy, Check } from "lucide-react";
 import { api, formatApiError } from "../lib/api";
 import { copyToClipboard } from "../lib/clipboard";
 import { toast } from "sonner";
+import HistorySheet from "../components/HistorySheet";
 
 const CONTENT_TYPES = ["Email campaign", "LinkedIn post", "Blog outline", "Product description", "Website copy"];
 const AUDIENCES = ["Food Manufacturing", "Industrial Processing", "HVAC", "Purchasing Manager", "Operations Manager"];
@@ -31,6 +32,7 @@ export default function MarketingContent() {
     const [loading, setLoading] = useState(false);
     const [improving, setImproving] = useState(false);
     const [copied, setCopied] = useState(false);
+    const [historyKey, setHistoryKey] = useState(0);
 
     function set(k, v) {
         setForm((f) => ({ ...f, [k]: v }));
@@ -43,11 +45,24 @@ export default function MarketingContent() {
             await new Promise((r) => setTimeout(r, 800));
             const { data } = await api.post("/content/generate", form);
             setOut(data);
+            setHistoryKey((k) => k + 1);
         } catch (e) {
             toast.error(formatApiError(e));
         } finally {
             setLoading(false);
         }
+    }
+
+    function loadFromHistory(run) {
+        setForm({
+            content_type: run.input.content_type || "Email campaign",
+            audience: run.input.audience || "Food Manufacturing",
+            tone: run.input.tone || "Professional",
+            goal: run.input.goal || "Generate leads",
+            key_points: run.input.key_points || "",
+        });
+        setOut(run.result);
+        toast.success("Loaded saved run");
     }
 
     async function improve() {
@@ -74,17 +89,20 @@ export default function MarketingContent() {
 
     return (
         <div className="space-y-6 animate-fade-in-up" data-testid="content-page">
-            <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-                    Marketing
-                </p>
-                <h2 className="font-heading text-3xl font-semibold tracking-tight text-slate-900 mt-1">
-                    AI Marketing Content Assistant
-                </h2>
-                <p className="text-slate-500 text-sm mt-1 max-w-2xl">
-                    Generate on-brand content for any channel. Tune by audience,
-                    tone, and goal — then polish for Midwest&rsquo;s voice in one click.
-                </p>
+            <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+                        Marketing
+                    </p>
+                    <h2 className="font-heading text-3xl font-semibold tracking-tight text-slate-900 mt-1">
+                        AI Marketing Content Assistant
+                    </h2>
+                    <p className="text-slate-500 text-sm mt-1 max-w-2xl">
+                        Generate on-brand content for any channel. Tune by audience,
+                        tone, and goal — then polish for Midwest&rsquo;s voice in one click.
+                    </p>
+                </div>
+                <HistorySheet kind="content" onSelect={loadFromHistory} refreshKey={historyKey} />
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
