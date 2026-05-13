@@ -1,0 +1,92 @@
+{
+  "theme": "Light",
+  "archetype": "4 (Swiss & High-Contrast)",
+  "design_philosophy": "Industrial Swiss Minimalist. Focused on clarity, truth, and authority. The UI mimics a high-tech manufacturing control room. Function over decoration. AI suggestions are distinguished via subtle blue tints and clear typography.",
+  "color_palette": {
+    "background": "bg-slate-50",
+    "surface": "bg-white",
+    "sidebar": "bg-slate-900",
+    "sidebar_hover": "hover:bg-slate-800",
+    "sidebar_text": "text-slate-300",
+    "sidebar_active": "text-white font-semibold bg-blue-600/10 border-l-2 border-blue-500",
+    "primary": "bg-blue-600",
+    "primary_hover": "hover:bg-blue-700",
+    "primary_text": "text-white",
+    "accent_warning": "bg-orange-600",
+    "accent_warning_bg": "bg-orange-50",
+    "accent_warning_text": "text-orange-700",
+    "accent_success": "bg-emerald-600",
+    "accent_success_bg": "bg-emerald-50",
+    "accent_success_text": "text-emerald-700",
+    "ai_surface": "bg-blue-50/50",
+    "ai_border": "border-blue-200",
+    "text_main": "text-slate-900",
+    "text_muted": "text-slate-500",
+    "border": "border-slate-200",
+    "chart_colors": ["#2563EB", "#0F172A", "#64748B", "#EA580C"]
+  },
+  "typography": {
+    "font_family_heading": "'Outfit', sans-serif",
+    "font_family_body": "'IBM Plex Sans', sans-serif",
+    "h1": "text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-900",
+    "h2": "text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900",
+    "h3": "text-xl sm:text-2xl font-medium text-slate-900",
+    "body": "text-base text-slate-600 leading-relaxed",
+    "small": "text-sm text-slate-500",
+    "metric": "text-4xl font-bold tracking-tight tabular-nums text-slate-900",
+    "overline": "text-xs font-semibold uppercase tracking-[0.2em] text-slate-500"
+  },
+  "spacing_and_layout": {
+    "general": "Generous padding inside containers (p-6, p-8). Multiples of 8px.",
+    "dashboard_grid": "grid grid-cols-1 md:grid-cols-12 gap-6. Use 'Control Room' density.",
+    "kpi_cards": "col-span-1 md:col-span-4. bg-white shadow-sm border border-slate-200 p-6 rounded-xl flex flex-col justify-between",
+    "chart_cards": "col-span-1 md:col-span-12 lg:col-span-6. bg-white shadow-sm border border-slate-200 p-6 rounded-xl",
+    "sidebar": "w-64 flex-shrink-0 border-r border-slate-800 flex flex-col",
+    "main_content": "flex-1 overflow-y-auto bg-slate-50 relative",
+    "topbar": "sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-slate-200 h-16 flex items-center px-6"
+  },
+  "surface_strategies": {
+    "cards": "Flat background (bg-white), 1px crisp border (border-slate-200), very subtle ambient shadow (shadow-sm). Do not use heavy drop shadows.",
+    "tables": "Zebra striping (even:bg-slate-50/50), hover:bg-slate-100/50. Text should be aligned left for data. Headers must be font-medium and text-slate-500.",
+    "badges": "rounded-md px-2.5 py-1 text-xs font-medium border. Blue for AI/Info, Emerald for Success, Orange for Urgency/Warning.",
+    "inputs": "Shadcn defaults but force rounded-md and border-slate-300. Focus rings must be ring-blue-500.",
+    "ai_outputs": "Distinguish AI-generated content panels with a 1px border-blue-200, bg-blue-50/30, and a subtle glowing edge or spark icon."
+  },
+  "motion_and_interactions": {
+    "hover_states": "Interactive cards lift slightly (-translate-y-0.5) with shadow-md. Sidebar links brighten background on hover.",
+    "transitions": "transition-all duration-200 ease-in-out",
+    "loading": "Use pulse animations (animate-pulse) on bg-slate-200 rectangles for skeleton screens.",
+    "buttons": "Active states must visually press down (active:scale-[0.98])."
+  },
+  "components_to_use": {
+    "icons": "lucide-react (Industrial icons: Factory, Filter, Droplet, Cylinder, Activity, Zap)",
+    "charts": "recharts (BarChart, AreaChart, LineChart)",
+    "ui_library": "shadcn/ui primitives. Customize radii to 'rounded-md' or 'rounded-xl' based on context (md for buttons, xl for big cards)."
+  },
+  "media_and_images": {
+    "login_background": {
+      "url": "https://images.unsplash.com/photo-1771530789155-b1f03fbf82b5?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzR8MHwxfHNlYXJjaHwxfHxjbGVhbiUyMGluZHVzdHJpYWwlMjBtYW51ZmFjdHVyaW5nJTIwZmFjaWxpdHl8ZW58MHx8fHwxNzc4NjQwNTA5fDA&ixlib=rb-4.1.0&q=85",
+      "description": "Empty modern warehouse interior with polished concrete floor, used for login page backdrop",
+      "treatment": "Overlay with bg-slate-900/70 for text readability. The form should be a crisp white card in the center."
+    },
+    "user_avatar": {
+      "url": "https://images.unsplash.com/photo-1652471943570-f3590a4e52ed?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzB8MHwxfHNlYXJjaHwzfHxidXNpbmVzcyUyMHByb2Zlc3Npb25hbCUyMGhlYWRzaG90fGVufDB8fHx8MTc3ODY0MDUwOXww&ixlib=rb-4.1.0&q=85",
+      "description": "Man in a suit, professional headshot used for the logged-in demo user profile avatar (Demo User)"
+    }
+  },
+  "testing": {
+    "rules": "All interactive and key informational elements MUST include a data-testid attribute in kebab-case."
+  },
+  "instructions_to_main_agent": [
+    "Install `lucide-react`, `recharts`, and set up Shadcn UI before building anything.",
+    "Add `<link href=\"https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap\" rel=\"stylesheet\">` to the root HTML.",
+    "In tailwind.config.js, set fontFamily: { sans: ['IBM Plex Sans', 'sans-serif'], heading: ['Outfit', 'sans-serif'] }.",
+    "Create the persistent left sidebar with 9 sections as requested (bg-slate-900) and a clean topbar.",
+    "For the Dashboard, use a 12-column grid. KPI cards at the top, charts below.",
+    "For the AI Workflow Builder, use horizontal flex containers with connecting borders/svg arrows, not a complex canvas library.",
+    "The Brand Voice Checker needs a side-by-side diff layout. Use bg-red-50 for old, bg-green-50 for new text.",
+    "The Inquiry Assistant should use a 'bento-grid' style output panel to display the structured AI analysis.",
+    "Use realistic dummy data across all tables and charts to fit the 'Midwest Filtration' manufacturing vibe.",
+    "Ensure all buttons, form inputs, links, and key components have `data-testid` attributes."
+  ]
+}
